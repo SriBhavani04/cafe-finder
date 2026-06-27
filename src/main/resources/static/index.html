@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #f5ede0;
+            color: #3d2008;
+        }
+
+        nav {
+            background: #fff8f0;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e8d5b7;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #7c4a1e;
+        }
+
+        .logo span { color: #3d2008; }
+
+        .nav-btn {
+            padding: 10px 22px;
+            background: #7c4a1e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover { background: #5a3010; }
+
+        .hero {
+            position: relative;
+            padding: 80px 20px;
+            text-align: center;
+            background-image: linear-gradient(
+                    rgba(245, 237, 224, 0.82),
+                    rgba(245, 237, 224, 0.92)
+            ), url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            border-bottom: 1px solid #d4b896;
+        }
+
+        .hero-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: #a0522d;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 44px;
+            font-weight: 700;
+            color: #3d2008;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #8d6748;
+            margin-bottom: 32px;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-container input {
+            padding: 13px 18px;
+            border: 1.5px solid #d4a96a;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 260px;
+            background: #fffdf9;
+            color: #3d2008;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: #7c4a1e;
+        }
+
+        .search-container select {
+            padding: 13px 16px;
+            border: 1.5px solid #d4a96a;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fffdf9;
+            color: #3d2008;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .search-container button {
+            padding: 13px 28px;
+            background: #7c4a1e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-container button:hover {
+            background: #5a3010;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            background: #fff8f0;
+            border-bottom: 1px solid #e8d5b7;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 1.5px solid #7c4a1e;
+            background: transparent;
+            color: #7c4a1e;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #7c4a1e;
+            color: #fff;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            margin: 36px 0 20px;
+            color: #3d2008;
+            letter-spacing: 1px;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            padding: 10px 40px 60px;
+        }
+
+        .card {
+            background: #fff8f0;
+            border-radius: 14px;
+            border: 1px solid #e8d5b7;
+            width: 300px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 32px rgba(124, 74, 30, 0.18);
+            border-color: #7c4a1e;
+        }
+
+        .card-image {
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .card-image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(transparent, #fff8f0);
+        }
+
+        .card-body {
+            padding: 16px 20px 20px;
+        }
+
+        .card-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #7c4a1e;
+            margin-bottom: 8px;
+        }
+
+        .card-location {
+            font-size: 13px;
+            color: #8d6748;
+            margin-bottom: 6px;
+        }
+
+        .card-rating {
+            font-size: 13px;
+            color: #e07b00;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .card-timings {
+            font-size: 12px;
+            color: #a08060;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 12px;
+            color: #9d7a5a;
+            line-height: 1.6;
+            border-top: 1px solid #f0dfc0;
+            padding-top: 10px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(61, 32, 8, 0.6);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff8f0;
+            border: 1px solid #d4b896;
+            border-radius: 16px;
+            padding: 36px;
+            width: 460px;
+            max-width: 90%;
+            position: relative;
+        }
+
+        .modal h2 {
+            color: #7c4a1e;
+            font-size: 22px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #8d6748;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: #fffdf9;
+            border: 1.5px solid #d4b896;
+            border-radius: 8px;
+            color: #3d2008;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #7c4a1e;
+        }
+
+        .form-group textarea {
+            height: 75px;
+            resize: none;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 12px;
+            background: #7c4a1e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover { background: #5a3010; }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            color: #7c4a1e;
+            border: 1.5px solid #7c4a1e;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cancel-btn:hover {
+            background: #7c4a1e;
+            color: #fff;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 14px; right: 18px;
+            background: none;
+            border: none;
+            color: #8d6748;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .success-msg {
+            display: none;
+            background: #d4edda;
+            color: #2d6a3f;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px 40px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #a08060;
+            font-size: 17px;
+            margin: 40px;
+            display: none;
+        }
+
+        footer {
+            background: #3d2008;
+            color: #c8a882;
+            text-align: center;
+            padding: 22px;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        footer span { color: #e8c99a; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">☕ Cafe<span>Finder</span></div>
+    <button class="nav-btn" onclick="openModal()">+ Add Cafe</button>
+</nav>
+
+<div class="hero">
+    <div class="hero-tag">DISCOVER · EXPLORE · ENJOY</div>
+    <h1>Find Your Perfect Cafe ☕</h1>
+    <p>Search the best cafes across Chennai by location, name or rating</p>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search cafes near you..." />
+        <select id="searchType">
+            <option value="location">By Location</option>
+            <option value="name">By Name</option>
+        </select>
+        <button onclick="searchCafes()">Search</button>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="loadAllCafes(this)">All Cafes</button>
+    <button class="filter-btn" onclick="filterByRating(4.5, this)">⭐ 4.5+</button>
+    <button class="filter-btn" onclick="filterByRating(4.0, this)">⭐ 4.0+</button>
+    <button class="filter-btn" onclick="filterByRating(3.5, this)">⭐ 3.5+</button>
+</div>
+
+<div class="success-msg" id="successMsg">✅ Cafe added successfully!</div>
+
+<h2 class="section-title">Available Cafes</h2>
+<div class="no-results" id="noResults">No cafes found! Try a different search. 🔍</div>
+<div class="cards-container" id="cardsContainer"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        <h2>☕ Add New Cafe</h2>
+        <div class="form-group">
+            <label>CAFE NAME</label>
+            <input type="text" id="cafeName" placeholder="e.g. Brew & Bean" />
+        </div>
+        <div class="form-group">
+            <label>LOCATION</label>
+            <input type="text" id="cafeLocation" placeholder="e.g. Chennai, Anna Nagar" />
+        </div>
+        <div class="form-group">
+            <label>RATING (1.0 - 5.0)</label>
+            <input type="number" id="cafeRating" placeholder="e.g. 4.5" min="1" max="5" step="0.1" />
+        </div>
+        <div class="form-group">
+            <label>TIMINGS</label>
+            <input type="text" id="cafeTimings" placeholder="e.g. 8 AM - 10 PM" />
+        </div>
+        <div class="form-group">
+            <label>DESCRIPTION</label>
+            <textarea id="cafeDescription" placeholder="Describe the cafe..."></textarea>
+        </div>
+        <div class="modal-buttons">
+            <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+            <button class="submit-btn" onclick="addCafe()">Add Cafe</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 <span>CafeFinder</span> — Built with Java Spring Boot ☕</p>
+</footer>
+
+<script>
+    const API = 'http://localhost:8080/cafes';
+
+    const cafeImages = [
+        'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1493857671505-72967e2e2760?w=400&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=400&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=400&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&fit=crop',
+    ];
+
+    window.onload = loadAllCafes;
+
+    function loadAllCafes(btn) {
+        setActiveBtn(btn);
+        fetch(API)
+            .then(res => res.json())
+            .then(data => displayCafes(data));
+    }
+
+    function searchCafes() {
+        const value = document.getElementById('searchInput').value;
+        const type = document.getElementById('searchType').value;
+        if (!value) { loadAllCafes(); return; }
+        fetch(`${API}/search/${type}?${type}=${value}`)
+            .then(res => res.json())
+            .then(data => displayCafes(data));
+    }
+
+    function filterByRating(rating, btn) {
+        setActiveBtn(btn);
+        fetch(`${API}/search/rating?rating=${rating}`)
+            .then(res => res.json())
+            .then(data => displayCafes(data));
+    }
+
+    function displayCafes(cafes) {
+        const container = document.getElementById('cardsContainer');
+        const noResults = document.getElementById('noResults');
+        container.innerHTML = '';
+        if (cafes.length === 0) {
+            noResults.style.display = 'block';
+            return;
+        }
+        noResults.style.display = 'none';
+        cafes.forEach((cafe, index) => {
+            const img = cafeImages[index % cafeImages.length];
+            container.innerHTML += `
+                    <div class="card">
+                        <div class="card-image" style="background-image:url('${img}')">
+                            <div class="card-image-overlay"></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-name">${cafe.name}</div>
+                            <div class="card-location">📍 ${cafe.location}</div>
+                            <div class="card-rating">⭐ ${cafe.rating} / 5.0</div>
+                            <div class="card-timings">🕐 ${cafe.timings}</div>
+                            <div class="card-description">${cafe.description}</div>
+                        </div>
+                    </div>`;
+        });
+    }
+
+    function openModal() {
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+        clearForm();
+    }
+
+    function addCafe() {
+        const cafe = {
+            name: document.getElementById('cafeName').value,
+            location: document.getElementById('cafeLocation').value,
+            rating: parseFloat(document.getElementById('cafeRating').value),
+            timings: document.getElementById('cafeTimings').value,
+            description: document.getElementById('cafeDescription').value
+        };
+        if (!cafe.name || !cafe.location || !cafe.rating || !cafe.timings) {
+            alert('Please fill all fields!');
+            return;
+        }
+        fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cafe)
+        })
+            .then(res => res.json())
+            .then(() => {
+                closeModal();
+                loadAllCafes();
+                showSuccess();
+            });
+    }
+
+    function showSuccess() {
+        const msg = document.getElementById('successMsg');
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.display = 'none', 3000);
+    }
+
+    function clearForm() {
+        document.getElementById('cafeName').value = '';
+        document.getElementById('cafeLocation').value = '';
+        document.getElementById('cafeRating').value = '';
+        document.getElementById('cafeTimings').value = '';
+        document.getElementById('cafeDescription').value = '';
+    }
+
+    function setActiveBtn(btn) {
+        document.querySelectorAll('.filter-btn')
+            .forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+</script>
+</body>
+</html>
